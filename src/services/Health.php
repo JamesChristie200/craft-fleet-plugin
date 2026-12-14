@@ -21,7 +21,6 @@ class Health
             'devMode' => fn() => $app->getConfig()->getGeneral()->devMode,
             'allowAdminChanges' => fn() => $app->getConfig()->getGeneral()->allowAdminChanges,
             'pendingMigrations' => fn() => $app->getUpdates()->getAreMigrationsPending(),
-            'siteCount' => fn() => $app->getSites()->getTotalSites(),
             'cacheDriver' => [self::class, 'cacheDriver'],
             'errors24h' => [self::class, 'errorCount'],
             'updateCheckedAt' => function () use ($app) {
@@ -40,8 +39,43 @@ class Health
         foreach (['database', 'queue', 'images', 'memory'] as $group) {
             $health += self::optional([self::class, $group]) ?? [];
         }
+        $sites = self::optional([self::class, 'sites']);
+        if (is_array($sites)) {
+            $health['siteCount'] = count($sites);
+            if ($sites !== []) {
+                $health['sites'] = $sites;
+            }
+        }
 
         return $health;
+    }
+
+    /**
+     * Every site, including disabled ones. The count includes them too.
+     *
+     * @return array<int, array{name: string, enabled: bool}>
+     */
+    private static function sites(): array
+    {
+        $rows = [];
+        foreach (Craft::$app->getSites()->getAllSites(true) as $site) {
+            $name = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $site->getName()) ?? '');
+            if ($name === '') {
+                $name = trim((string) $site->handle);
+            }
+            if ($name === '') {
+                continue;
+            }
+            $rows[] = [
+                'name' => mb_substr($name, 0, 100),
+                'enabled' => $site->getEnabled() === true,
+            ];
+            if (count($rows) === 50) {
+                break;
+            }
+        }
+
+        return $rows;
     }
 
     private static function optional(callable $check)

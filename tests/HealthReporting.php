@@ -90,6 +90,8 @@ check($health['oldestWaitingSeconds'] >= 90 && $health['oldestWaitingSeconds'] <
 check($health['updateCheckedAt'] >= $now, 'Successful fresh check missing');
 check($report['plugins'][0]['status'] === 'upToDate', 'Fresh update data not recognized');
 check(array_column($report['plugins'], 'enabled', 'handle')['craft-fleet'] === true, 'Missing plugin state');
+check(is_int($health['siteCount']) && $health['siteCount'] >= 1 && count($health['sites']) === $health['siteCount'], 'Site list does not match the count');
+check(is_string($health['sites'][0]['name']) && $health['sites'][0]['name'] !== '' && is_bool($health['sites'][0]['enabled']), 'Site name or status missing');
 
 $cache->set(Health::UPDATE_CHECK, $now - 600);
 check($builder->build()['health']['updateCheckedAt'] === $now - 600, 'Cache hit reset update time');
