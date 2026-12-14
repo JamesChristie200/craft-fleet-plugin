@@ -1,0 +1,20 @@
+{
+  "name": "payload/craft-fleet",
+  "description": "Reports installed Craft and plugin versions to a private dashboard. The dashboard never connects back to the site.",
+  "type": "craft-plugin",
+  "license": "proprietary",
+  "require": {
+    "php": "^7.4 || ^8.0",
+    "craftcms/cms": "^3.7.0 || ^4.0.0 || ^5.0.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "payload\\craftfleet\\": "src/"
+    }
+  },
+  "extra": {
+    "name": "Craft Fleet",
+    "handle": "craft-fleet",
+    "class": "payload\\craftfleet\\Plugin"
+  }
+}

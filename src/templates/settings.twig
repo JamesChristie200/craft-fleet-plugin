@@ -1,0 +1,55 @@
+{% extends '_layouts/cp' %}
+{% requireAdmin false %}
+
+{% set title = 'Craft Fleet' %}
+{% set crumbs = [
+    { label: 'Settings'|t('app'), url: cpUrl('settings') },
+    { label: 'Plugins'|t('app'), url: cpUrl('settings/plugins') }
+] %}
+
+{% block content %}
+    <h2>Required environment variables</h2>
+    <p>Set these in <code>.env</code> or your server environment. Values are hidden and aren’t saved in project config.</p>
+    <table class="data fullwidth">
+        <thead>
+            <tr>
+                <th scope="col">Variable</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row"><code>CRAFT_FLEET_URL</code></th>
+                <td>Dashboard URL, starting with <code>https://</code></td>
+                <td>{{ not urlSet ? 'Missing' : (urlAllowed ? 'Set' : 'Invalid URL') }}</td>
+            </tr>
+            <tr>
+                <th scope="row"><code>CRAFT_FLEET_TOKEN</code></th>
+                <td>Pairing token for this environment</td>
+                <td>{{ tokenSet ? 'Set' : 'Missing' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+    <h2>Reporting</h2>
+    {% if urlSet and tokenSet and urlAllowed %}
+        <p>Automatic reporting is on. The first visit after 24 hours queues a report. If a report fails, the next visit after one hour queues a retry.</p>
+    {% else %}
+        <p class="error">Automatic reporting is off. Check the environment variables above.</p>
+    {% endif %}
+
+    {% if lastResult %}
+        <p>Last attempt ({{ lastResult.at|date('j M Y, H:i') }}): {{ lastResult.message }}</p>
+    {% endif %}
+
+    {% if not readOnly and urlAllowed and tokenSet %}
+        <form method="post">
+            {{ csrfInput() }}
+            {{ actionInput('craft-fleet/send') }}
+            {{ redirectInput(cpUrl('settings/plugins/craft-fleet')) }}
+            <button type="submit" class="btn submit">Send report now</button>
+        </form>
+    {% endif %}
+{% endblock %}
