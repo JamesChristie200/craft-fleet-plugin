@@ -1,15 +1,15 @@
 <?php
 
-namespace payload\craftfleet;
+namespace statuo\craftfleet;
 
 use Craft;
 use craft\base\Plugin as BasePlugin;
 use craft\helpers\App;
 use craft\web\ErrorHandler;
-use payload\craftfleet\services\CheckIn;
-use payload\craftfleet\services\Health;
-use payload\craftfleet\services\PageTiming;
-use payload\craftfleet\services\ReportBuilder;
+use statuo\craftfleet\services\CheckIn;
+use statuo\craftfleet\services\Health;
+use statuo\craftfleet\services\PageTiming;
+use statuo\craftfleet\services\ReportBuilder;
 use yii\base\Application;
 use yii\web\Response;
 

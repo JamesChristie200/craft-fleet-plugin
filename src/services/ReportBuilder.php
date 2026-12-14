@@ -1,10 +1,10 @@
 <?php
 
-namespace payload\craftfleet\services;
+namespace statuo\craftfleet\services;
 
 use Craft;
 use craft\base\Component;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\Plugin;
 
 class ReportBuilder extends Component
 {

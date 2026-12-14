@@ -3,10 +3,10 @@
 // From dev/: ddev exec -d /var/www/html/craft-app php /var/www/plugin/tests/HealthReporting.php
 use craft\models\Updates as UpdatesModel;
 use craft\services\Updates;
-use payload\craftfleet\Plugin;
-use payload\craftfleet\services\Health;
-use payload\craftfleet\services\OperatingSystem;
-use payload\craftfleet\services\PageTiming;
+use statuo\craftfleet\Plugin;
+use statuo\craftfleet\services\Health;
+use statuo\craftfleet\services\OperatingSystem;
+use statuo\craftfleet\services\PageTiming;
 use yii\caching\ArrayCache;
 use yii\web\NotFoundHttpException;
 

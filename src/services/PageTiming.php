@@ -1,6 +1,6 @@
 <?php
 
-namespace payload\craftfleet\services;
+namespace statuo\craftfleet\services;
 
 use Craft;
 use craft\base\Component;

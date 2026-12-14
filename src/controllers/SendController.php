@@ -1,10 +1,10 @@
 <?php
 
-namespace payload\craftfleet\controllers;
+namespace statuo\craftfleet\controllers;
 
 use Craft;
 use craft\web\Controller;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\Plugin;
 
 class SendController extends Controller
 {

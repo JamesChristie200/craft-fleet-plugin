@@ -1,11 +1,11 @@
 <?php
 
-namespace payload\craftfleet\services;
+namespace statuo\craftfleet\services;
 
 use Craft;
 use craft\base\Component;
-use payload\craftfleet\jobs\SendReport;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\jobs\SendReport;
+use statuo\craftfleet\Plugin;
 
 class CheckIn extends Component
 {

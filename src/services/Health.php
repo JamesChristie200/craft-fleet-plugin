@@ -1,10 +1,10 @@
 <?php
 
-namespace payload\craftfleet\services;
+namespace statuo\craftfleet\services;
 
 use Craft;
 use craft\queue\Queue;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\Plugin;
 use yii\db\Query;
 use yii\web\HttpException;
 

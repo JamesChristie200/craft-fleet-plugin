@@ -1,5 +1,5 @@
 {
-  "name": "payload/craft-fleet",
+  "name": "statuo/craft-fleet",
   "description": "Reports installed Craft and plugin versions to a private dashboard. The dashboard never connects back to the site.",
   "type": "craft-plugin",
   "license": "proprietary",
@@ -9,12 +9,19 @@
   },
   "autoload": {
     "psr-4": {
-      "payload\\craftfleet\\": "src/"
+      "statuo\\craftfleet\\": "src/"
     }
+  },
+  "support": {
+    "source": "https://github.com/statuo/craft-fleet-plugin",
+    "issues": "https://github.com/statuo/craft-fleet-plugin/issues"
   },
   "extra": {
     "name": "Craft Fleet",
     "handle": "craft-fleet",
-    "class": "payload\\craftfleet\\Plugin"
+    "class": "statuo\\craftfleet\\Plugin",
+    "branch-alias": {
+      "dev-master": "1.0.x-dev"
+    }
   }
 }

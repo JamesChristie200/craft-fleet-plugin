@@ -1,9 +1,9 @@
 <?php
 
-namespace payload\craftfleet\console\controllers;
+namespace statuo\craftfleet\console\controllers;
 
 use craft\console\Controller;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\Plugin;
 use yii\console\ExitCode;
 
 class CheckInController extends Controller

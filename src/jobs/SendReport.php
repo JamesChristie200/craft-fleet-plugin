@@ -1,9 +1,9 @@
 <?php
 
-namespace payload\craftfleet\jobs;
+namespace statuo\craftfleet\jobs;
 
 use craft\queue\BaseJob;
-use payload\craftfleet\Plugin;
+use statuo\craftfleet\Plugin;
 
 class SendReport extends BaseJob
 {

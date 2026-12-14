@@ -1,9 +1,9 @@
 <?php
 
 // From dev/: ddev exec -d /var/www/html/craft-app php /var/www/plugin/tests/AutomaticReporting.php
-use payload\craftfleet\jobs\SendReport;
-use payload\craftfleet\Plugin;
-use payload\craftfleet\services\CheckIn;
+use statuo\craftfleet\jobs\SendReport;
+use statuo\craftfleet\Plugin;
+use statuo\craftfleet\services\CheckIn;
 use yii\caching\ArrayCache;
 
 if (PHP_SAPI !== 'cli') {
