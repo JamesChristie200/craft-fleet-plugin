@@ -18,16 +18,17 @@ class ReportBuilder extends Component
     {
         $updates = $this->cachedUpdates();
         $updatesKnown = $updates !== null;
+        $expiries = $this->licenseExpiries();
 
         $plugins = [];
-        $plugins[] = $this->craftRow($updates, $updatesKnown);
+        $plugins[] = $this->craftRow($updates, $updatesKnown, $expiries);
 
         $info = Craft::$app->getPlugins()->getAllPluginInfo();
         foreach ($info as $handle => $pluginInfo) {
             if (!is_array($pluginInfo) || empty($pluginInfo['isInstalled'])) {
                 continue;
             }
-            $plugins[] = $this->pluginRow((string) $handle, $pluginInfo, $updates, $updatesKnown);
+            $plugins[] = $this->pluginRow((string) $handle, $pluginInfo, $updates, $updatesKnown, $expiries);
         }
 
         $report = [
@@ -86,11 +87,10 @@ class ReportBuilder extends Component
      * @param \craft\models\Updates|null $updates
      * @return array
      */
-    private function craftRow($updates, $updatesKnown)
+    private function craftRow($updates, $updatesKnown, array $expiries)
     {
         $update = ($updatesKnown && isset($updates->cms)) ? $updates->cms : null;
-
-        return [
+        $row = [
             'name' => 'Craft CMS',
             'handle' => 'craftcms/cms',
             'version' => (string) Craft::$app->getVersion(),
@@ -99,6 +99,11 @@ class ReportBuilder extends Component
             'abandoned' => false,
             'licenseStatus' => $this->craftLicenseStatus($update),
         ];
+        if (isset($expiries['craftcms/cms'])) {
+            $row['licenseExpiresOn'] = $expiries['craftcms/cms'];
+        }
+
+        return $row;
     }
 
     /**
@@ -107,7 +112,7 @@ class ReportBuilder extends Component
      * @param \craft\models\Updates|null $updates
      * @return array
      */
-    private function pluginRow($handle, array $pluginInfo, $updates, $updatesKnown)
+    private function pluginRow($handle, array $pluginInfo, $updates, $updatesKnown, array $expiries)
     {
         $update = null;
         if ($updatesKnown && isset($updates->plugins[$handle])) {
@@ -115,8 +120,7 @@ class ReportBuilder extends Component
         }
 
         $version = isset($pluginInfo['version']) ? (string) $pluginInfo['version'] : '';
-
-        return [
+        $row = [
             'name' => $this->clip(isset($pluginInfo['name']) ? (string) $pluginInfo['name'] : $handle, 200),
             'handle' => $this->clip($handle, 120),
             'enabled' => isset($pluginInfo['isEnabled']) ? (bool) $pluginInfo['isEnabled'] : null,
@@ -126,6 +130,11 @@ class ReportBuilder extends Component
             'abandoned' => is_object($update) && !empty($update->abandoned),
             'licenseStatus' => $this->pluginLicenseStatus($handle, $pluginInfo, $update),
         ];
+        if (isset($expiries[$handle])) {
+            $row['licenseExpiresOn'] = $expiries[$handle];
+        }
+
+        return $row;
     }
 
     /**
@@ -288,6 +297,94 @@ class ReportBuilder extends Component
         }
 
         return 'unknown';
+    }
+
+    /**
+     * Calendar dates only. License keys in the API response are never returned.
+     *
+     * @return array<string, string>
+     */
+    private function licenseExpiries()
+    {
+        try {
+            $info = Craft::$app->getApi()->getLicenseInfo(['plugins']);
+        } catch (\Throwable $e) {
+            return [];
+        }
+        if (!is_array($info)) {
+            return [];
+        }
+
+        $dates = [];
+        $craft = $this->dateOnly(isset($info['expiresOn']) ? $info['expiresOn'] : null);
+        if ($craft !== null) {
+            $dates['craftcms/cms'] = $craft;
+        }
+
+        $licenses = isset($info['pluginLicenses']) && is_array($info['pluginLicenses']) ? $info['pluginLicenses'] : [];
+        foreach ($licenses as $license) {
+            if (!is_array($license)) {
+                continue;
+            }
+            $handle = '';
+            if (isset($license['plugin']['handle'])) {
+                $handle = (string) $license['plugin']['handle'];
+            } elseif (isset($license['pluginHandle'])) {
+                $handle = (string) $license['pluginHandle'];
+            }
+            $date = $this->dateOnly(isset($license['expiresOn']) ? $license['expiresOn'] : null);
+            if ($handle === '' || $date === null || !$this->matchesInstalledLicense($handle, $license)) {
+                continue;
+            }
+            $dates[$handle] = $date;
+        }
+
+        return $dates;
+    }
+
+    /**
+     * @param string $handle
+     * @param array $license
+     * @return bool
+     */
+    private function matchesInstalledLicense($handle, array $license)
+    {
+        $plugins = Craft::$app->getPlugins();
+        try {
+            $installed = $plugins->getPluginLicenseKey($handle);
+        } catch (\Throwable $e) {
+            $installed = null;
+        }
+        if (!is_string($installed) || $installed === '') {
+            return true;
+        }
+
+        $reported = isset($license['key']) ? (string) $license['key'] : '';
+        if ($reported === '') {
+            return false;
+        }
+        if (method_exists($plugins, 'normalizePluginLicenseKey')) {
+            $installed = (string) $plugins->normalizePluginLicenseKey($installed);
+            $reported = (string) $plugins->normalizePluginLicenseKey($reported);
+        }
+
+        return $installed === $reported;
+    }
+
+    /**
+     * @param mixed $value
+     * @return string|null
+     */
+    private function dateOnly($value)
+    {
+        if (!is_string($value) || !preg_match('/\A(\d{4})-(\d{2})-(\d{2})/', $value, $match)) {
+            return null;
+        }
+        if (!checkdate((int) $match[2], (int) $match[3], (int) $match[1])) {
+            return null;
+        }
+
+        return $match[1] . '-' . $match[2] . '-' . $match[3];
     }
 
     /**
