@@ -69,19 +69,17 @@ class Plugin extends BasePlugin
 
     public function getSettingsResponse(): Response
     {
-        return $this->renderSettings(false);
+        return $this->renderSettings();
     }
 
     public function getReadOnlySettingsResponse(): Response
     {
-        return $this->renderSettings(true);
+        return $this->renderSettings();
     }
 
-    private function renderSettings(bool $readOnly): Response
+    private function renderSettings(): Response
     {
-        // Craft's default settings wrapper already contains a save form and namespaces its inputs.
         return Craft::$app->controller->renderTemplate('craft-fleet/settings', [
-            'readOnly' => $readOnly,
             'urlSet' => self::dashboardUrl() !== '',
             'tokenSet' => self::token() !== '',
             'urlAllowed' => CheckIn::isAllowedUrl(self::dashboardUrl()),

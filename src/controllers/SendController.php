@@ -17,7 +17,9 @@ class SendController extends Controller
     {
         $this->requireCpRequest();
         $this->requirePostRequest();
-        $this->requireAdmin();
+        // Sending a report does not change project config, so it stays available
+        // when allowAdminChanges is disabled.
+        $this->requireAdmin(false);
 
         $result = Plugin::getInstance()->get('checkIn')->send();
         if (!empty($result['ok'])) {

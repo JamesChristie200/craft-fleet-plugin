@@ -44,7 +44,7 @@
         <p>Last attempt ({{ lastResult.at|date('j M Y, H:i') }}): {{ lastResult.message }}</p>
     {% endif %}
 
-    {% if not readOnly and urlAllowed and tokenSet %}
+    {% if urlAllowed and tokenSet %}
         <form method="post">
             {{ csrfInput() }}
             {{ actionInput('craft-fleet/send') }}
