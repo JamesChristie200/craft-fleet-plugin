@@ -79,6 +79,11 @@ class Plugin extends BasePlugin
 
     private function renderSettings(): Response
     {
+        // `{% requireAdmin false %}` is valid only in Craft 5. The controller
+        // method accepts the flag on Craft 3.7, 4, and 5, and keeps this page
+        // available when allowAdminChanges is disabled.
+        Craft::$app->controller->requireAdmin(false);
+
         return Craft::$app->controller->renderTemplate('craft-fleet/settings', [
             'urlSet' => self::dashboardUrl() !== '',
             'tokenSet' => self::token() !== '',
