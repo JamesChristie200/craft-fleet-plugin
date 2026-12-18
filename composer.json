@@ -1,6 +1,6 @@
 {
   "name": "statuo/craft-fleet",
-  "description": "Reports installed Craft and plugin versions to a private dashboard. The dashboard never connects back to the site.",
+  "description": "Reports installed Craft and plugin versions to a private dashboard.",
   "type": "craft-plugin",
   "license": "proprietary",
   "require": {

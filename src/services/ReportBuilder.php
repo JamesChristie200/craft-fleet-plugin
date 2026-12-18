@@ -48,6 +48,11 @@ class ReportBuilder extends Component
             $report['disk'] = $disk;
         }
 
+        $pingUrl = CheckIn::pingUrlFor($report['url']);
+        if ($pingUrl !== '') {
+            $report['pingUrl'] = $pingUrl;
+        }
+
         return $report;
     }
 

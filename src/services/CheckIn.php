@@ -12,8 +12,10 @@ class CheckIn extends Component
     const CACHE_KEY = 'craft-fleet:last-result';
     private const QUEUED_KEY = 'craft-fleet:queued';
     private const SEND_LOCK = 'craft-fleet:send';
+    private const PING_LOCK = 'craft-fleet:ping';
     private const DAILY_INTERVAL = 86400;
     private const RETRY_INTERVAL = 3600;
+    private const PING_INTERVAL = 3600;
 
     /**
      * @param string $url
@@ -66,6 +68,114 @@ class CheckIn extends Component
     private function configured(): bool
     {
         return self::isAllowedUrl(Plugin::dashboardUrl()) && Plugin::token() !== '';
+    }
+
+    /**
+     * Action URL the dashboard can POST to. Empty unless the primary site URL
+     * is https on port 443. A site path is kept so the action stays on that install.
+     *
+     * @param string $baseUrl
+     * @return string
+     */
+    public static function pingUrlFor($baseUrl)
+    {
+        if (!is_string($baseUrl) || !self::isAllowedUrl($baseUrl)) {
+            return '';
+        }
+
+        $parts = parse_url($baseUrl);
+        if (!is_array($parts) || empty($parts['host']) || strtolower((string) $parts['scheme']) !== 'https') {
+            return '';
+        }
+        if (isset($parts['port']) && (int) $parts['port'] !== 443) {
+            return '';
+        }
+        if (isset($parts['query']) || isset($parts['fragment']) || isset($parts['user']) || isset($parts['pass'])) {
+            return '';
+        }
+
+        $trigger = Craft::$app->getConfig()->getGeneral()->actionTrigger;
+        if (!is_string($trigger) || !preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $trigger)) {
+            return '';
+        }
+
+        $path = isset($parts['path']) ? rtrim((string) $parts['path'], '/') : '';
+        if ($path === '/') {
+            $path = '';
+        }
+        if ($path !== '' && !self::isSafePath($path)) {
+            return '';
+        }
+
+        return 'https://' . strtolower((string) $parts['host']) . $path . '/' . $trigger . '/craft-fleet/ping';
+    }
+
+    /**
+     * Send a report when the header is the SHA-256 hash of the pairing token.
+     * A miss does not touch the report schedule. Another accepted ping in the
+     * same hour does not build a report.
+     *
+     * @param mixed $presented
+     * @return bool
+     */
+    public function acceptPing($presented)
+    {
+        if (!$this->hashMatches($presented) || !$this->configured()) {
+            return false;
+        }
+
+        if (!Craft::$app->getCache()->add(self::PING_LOCK, true, self::PING_INTERVAL)) {
+            return true;
+        }
+
+        try {
+            $this->send(false);
+        } catch (\Throwable $e) {
+            Craft::warning('Could not send the Craft Fleet report.', __METHOD__);
+        }
+
+        return true;
+    }
+
+    /**
+     * @param mixed $presented
+     * @return bool
+     */
+    private function hashMatches($presented)
+    {
+        $token = Plugin::token();
+        if ($token === '' || !is_string($presented)) {
+            return false;
+        }
+
+        $given = strtolower(trim($presented));
+        if (!preg_match('/\A[a-f0-9]{64}\z/', $given)) {
+            return false;
+        }
+
+        return hash_equals(hash('sha256', $token), $given);
+    }
+
+    /**
+     * @param string $path
+     * @return bool
+     */
+    private static function isSafePath($path)
+    {
+        if (strpos($path, '\\') !== false || strpos($path, '%') !== false || $path === '' || $path[0] !== '/') {
+            return false;
+        }
+
+        foreach (explode('/', substr($path, 1)) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                return false;
+            }
+            if (!preg_match('/\A[A-Za-z0-9._~-]{1,80}\z/', $segment)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function queueIfDue(): void

@@ -1,6 +1,6 @@
 # Craft Fleet
 
-Outbound reporter for Craft 3.7, 4, and 5. The site sends its Craft version, installed plugins, and update status to a dashboard you run. The dashboard never connects to the site.
+Outbound reporter for Craft 3.7, 4, and 5. The site sends its Craft version, installed plugins, and update status to a dashboard you run. Once a site has reported, the dashboard can ask it to send again. That request must carry the SHA-256 hash of the pairing token. Any other request does nothing.
 
 The report is an allowlist. It does not include license keys, renewal links, prices, environment variables, database credentials, control-panel users, plugin settings, server paths, or page URLs.
 
@@ -34,6 +34,8 @@ The URL must be HTTPS. `http://` is refused, including localhost.
 ## Check-in
 
 Reporting starts automatically when both environment variables are configured. The first successful page visit to Craft (site or control panel) queues a report. After a successful send, the next report is due in 24 hours. After a failed send, the next retry is due in one hour. The first eligible visit after each deadline queues the job. The schedule is stored in Craft's cache, so clearing it can trigger an earlier report.
+
+The dashboard's daily ping is a separate trigger. It POSTs to the site's Craft action URL with the token hash in a header. The plugin sends the usual report only when that hash matches, and at most once an hour. A wrong hash, a GET request, or a site that has not set both environment variables does not change the page-view schedule. Page visits keep working whether or not the ping is used.
 
 Craft’s queue must be running, either automatically or via a worker. Fully cached pages that bypass Craft cannot schedule jobs. For quiet sites or a predictable retry window, optionally run this command every five minutes from cron in the Craft project directory. It sends only when due, even if there is no web traffic:
 

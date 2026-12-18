@@ -67,4 +67,55 @@ check($builder->attempts === 2, 'Manual reporting did not override delay');
 $app->getCache()->set(CheckIn::CACHE_KEY, ['ok' => true, 'at' => time()]);
 $job->execute($queue);
 check($builder->attempts === 2, 'Worker did not respect a more recent success');
+
+$saved = [];
+foreach (['CRAFT_FLEET_TOKEN', 'CRAFT_FLEET_URL'] as $name) {
+    $saved[$name] = [
+        'server' => array_key_exists($name, $_SERVER) ? $_SERVER[$name] : null,
+        'env' => array_key_exists($name, $_ENV) ? $_ENV[$name] : null,
+        'getenv' => getenv($name),
+    ];
+}
+$token = 'ping-test-token-value-123456';
+$_SERVER['CRAFT_FLEET_TOKEN'] = $token;
+$_ENV['CRAFT_FLEET_TOKEN'] = $token;
+$_SERVER['CRAFT_FLEET_URL'] = 'https://fleet.example';
+$_ENV['CRAFT_FLEET_URL'] = 'https://fleet.example';
+putenv('CRAFT_FLEET_TOKEN=' . $token);
+putenv('CRAFT_FLEET_URL=https://fleet.example');
+try {
+    $app->set('cache', new ArrayCache());
+    $before = $builder->attempts;
+    check($checkIn->acceptPing('not-the-hash') === false, 'A ping with the wrong hash was accepted');
+    check($checkIn->acceptPing(str_repeat('ab', 32)) === false, 'A ping with a different hash was accepted');
+    check($builder->attempts === $before, 'A rejected ping built a report');
+    check($checkIn->lastResult() === null, 'A rejected ping changed the report schedule');
+    check(CheckIn::pingUrlFor('http://fleet.example') === '', 'An http site advertised a ping URL');
+    $trigger = $app->getConfig()->getGeneral()->actionTrigger;
+    check(CheckIn::pingUrlFor('https://fleet.example/uk') === 'https://fleet.example/uk/' . $trigger . '/craft-fleet/ping', 'Site path was dropped from the ping URL');
+
+    $hash = hash('sha256', $token);
+    check($checkIn->acceptPing(strtoupper($hash)) === true, 'The token hash was rejected');
+    check($builder->attempts === $before + 1, 'An accepted ping did not build a report');
+    check($checkIn->acceptPing($hash) === true, 'A repeated ping was rejected');
+    check($builder->attempts === $before + 1, 'A repeated ping built another report');
+} finally {
+    foreach ($saved as $name => $values) {
+        if ($values['server'] === null) {
+            unset($_SERVER[$name]);
+        } else {
+            $_SERVER[$name] = $values['server'];
+        }
+        if ($values['env'] === null) {
+            unset($_ENV[$name]);
+        } else {
+            $_ENV[$name] = $values['env'];
+        }
+        if ($values['getenv'] === false) {
+            putenv($name);
+        } else {
+            putenv($name . '=' . $values['getenv']);
+        }
+    }
+}
 echo "Automatic reporting checks passed.\n";
