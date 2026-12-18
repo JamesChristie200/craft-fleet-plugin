@@ -11,16 +11,18 @@ In the Craft project's `composer.json`, add this to the `repositories` list:
 ```json
 {
   "type": "vcs",
-  "url": "https://github.com/statuo/craft-fleet-plugin.git"
+  "url": "https://github.com/JamesChristie200/craft-fleet-plugin.git"
 }
 ```
 
 There is no Packagist release yet, so Composer has to read that GitHub repository. If the repository is private, give Composer a GitHub token that can read it before requiring the package.
 
 ```bash
-composer require statuo/craft-fleet:1.0.x-dev
+composer require statuo/craft-fleet:^1.0
 php craft plugin/install craft-fleet
 ```
+
+Releases are **git tags** on this repository (`1.0.0`, `1.0.1`, …). Prefer `^1.0` over `1.0.x-dev` so `composer update` / Craft’s updater can resolve new tags. After a new tag is pushed, sites run `composer update statuo/craft-fleet`.
 
 Set these in the server environment, not in project config:
 

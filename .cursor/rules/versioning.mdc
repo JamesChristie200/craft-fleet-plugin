@@ -1,0 +1,41 @@
+---
+description: ALWAYS bump craft-fleet semver (CHANGELOG + git tag) when this plugin changes. Required before finishing any code change.
+alwaysApply: true
+---
+
+# Versioning (Craft Fleet)
+
+This package is installed from Git (VCS), not Packagist. **The release version is the git tag.** Consumers use `"statuo/craft-fleet": "^1.0"`.
+
+## When you change the plugin
+
+Before finishing **any** change that affects behaviour, API, templates, or Composer metadata:
+
+1. Decide the bump (semver):
+   - **patch** `1.0.x` — bugfix, docs, internal refactor with no behaviour change for sites
+   - **minor** `1.x.0` — new backwards-compatible feature
+   - **major** `x.0.0` — breaking change for Craft sites using the plugin
+2. Add a dated section at the top of `CHANGELOG.md` for that version.
+3. Commit the change **and** the changelog.
+4. Create an annotated tag matching the version **with no `v` prefix**:
+   ```bash
+   git tag -a 1.0.1 -m "1.0.1"
+   git push origin HEAD
+   git push origin 1.0.1
+   ```
+5. Tell the user that consumer projects need:
+   ```bash
+   composer update statuo/craft-fleet
+   ```
+   (or `craft update` once the new tag is visible).
+
+## Do not
+
+- Ship plugin code changes without a new tag when the change should reach sites.
+- Add a `"version"` key to `composer.json` (Composer takes the version from the git tag).
+- Use `1.0.x-dev` / branch aliases for normal site installs — prefer `^1.0`.
+- Reuse or move an existing tag; always cut a new version.
+
+## Current baseline
+
+First tagged release: **1.0.0**.
