@@ -1,11 +1,25 @@
 ---
-description: ALWAYS bump craft-fleet semver (CHANGELOG + git tag) when this plugin changes. Required before finishing any code change.
+description: ALWAYS bump craft-fleet semver via CLI git tag + push when this plugin changes. Required before finishing any code change.
 alwaysApply: true
 ---
 
 # Versioning (Craft Fleet)
 
 This package is installed from Git (VCS), not Packagist. **The release version is the git tag.** Consumers use `"statuo/craft-fleet": "^1.0"`.
+
+## Publish via CLI only
+
+Do **not** rely on the GitHub Releases web UI. Always create and push tags with git:
+
+```bash
+git tag -a 1.0.2 -m "1.0.2"
+git push origin HEAD
+git push origin 1.0.2
+```
+
+If push fails for auth in the agent environment, give the user those exact commands — still do not skip tagging locally or tell them to use the website as the primary path.
+
+Without the tag on the remote, Composer only sees `dev-master` / `1.0.x-dev` and `craft update` will not resolve a real version.
 
 ## When you change the plugin
 
@@ -17,17 +31,12 @@ Before finishing **any** change that affects behaviour, API, templates, or Compo
    - **major** `x.0.0` — breaking change for Craft sites using the plugin
 2. Add a dated section at the top of `CHANGELOG.md` for that version.
 3. Commit the change **and** the changelog.
-4. Create an annotated tag matching the version **with no `v` prefix**:
-   ```bash
-   git tag -a 1.0.1 -m "1.0.1"
-   git push origin HEAD
-   git push origin 1.0.1
-   ```
+4. Create an annotated tag matching the version **with no `v` prefix**, then push commit + tag (CLI commands above).
 5. Tell the user that consumer projects need:
    ```bash
    composer update statuo/craft-fleet
    ```
-   (or `craft update` once the new tag is visible).
+   (or `craft update` once the new tag is visible). Confirm `composer show` reports e.g. `versions : * 1.0.2`, not `dev-master`.
 
 ## Do not
 
@@ -35,7 +44,8 @@ Before finishing **any** change that affects behaviour, API, templates, or Compo
 - Add a `"version"` key to `composer.json` (Composer takes the version from the git tag).
 - Use `1.0.x-dev` / branch aliases for normal site installs — prefer `^1.0`.
 - Reuse or move an existing tag; always cut a new version.
+- Use the GitHub website as the default way to publish versions.
 
 ## Current baseline
 
-First tagged release: **1.0.0**.
+Latest release workflow target: **1.0.1** (ensure `1.0.0` and `1.0.1` are pushed to `origin` if missing).
