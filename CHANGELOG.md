@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/).  
 Version numbers follow [Semantic Versioning](https://semver.org/) and are published as **git tags** (e.g. `1.0.0`). Composer reads those tags from the VCS repository — do not put a `version` field in `composer.json`.
 
+## [1.0.1] - 2026-12-18
+
+### Changed
+
+- Clarified package description (dashboard never connects back to the site).
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
