@@ -129,7 +129,7 @@ class CheckIn extends Component
         }
 
         try {
-            $this->send(false);
+            $this->send(false, 'ping');
         } catch (\Throwable $e) {
             Craft::warning('Could not send the Craft Fleet report.', __METHOD__);
         }
@@ -196,9 +196,13 @@ class CheckIn extends Component
     }
 
     /**
+     * Page views and control-panel visits use "visit". The dashboard's daily
+     * ping uses "ping". A manual send leaves the source blank.
+     *
+     * @param string $trigger
      * @return array{ok:bool,message:string}
      */
-    public function send(bool $onlyIfDue = false)
+    public function send(bool $onlyIfDue = false, string $trigger = '')
     {
         $mutex = Craft::$app->getMutex();
         if (!$mutex->acquire(self::SEND_LOCK, 0)) {
@@ -211,7 +215,7 @@ class CheckIn extends Component
                 return ['ok' => true, 'message' => 'No report due.'];
             }
 
-            return $this->sendReport();
+            return $this->sendReport($trigger);
         } catch (\Throwable $e) {
             return $this->finish(false, 'The report could not be built or sent.');
         } finally {
@@ -219,7 +223,11 @@ class CheckIn extends Component
         }
     }
 
-    private function sendReport(): array
+    /**
+     * @param string $trigger
+     * @return array{ok:bool,message:string}
+     */
+    private function sendReport(string $trigger): array
     {
         $url = Plugin::dashboardUrl();
         $token = Plugin::token();
@@ -233,6 +241,9 @@ class CheckIn extends Component
         }
 
         $report = Plugin::getInstance()->get('reportBuilder')->build();
+        if ($trigger === 'visit' || $trigger === 'ping') {
+            $report['trigger'] = $trigger;
+        }
         $body = json_encode($report);
         if (!is_string($body)) {
             return $this->finish(false, 'The report could not be encoded.');

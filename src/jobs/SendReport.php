@@ -12,7 +12,7 @@ class SendReport extends BaseJob
         // Resolve credentials only at execution time, never in the serialized job.
         $plugin = Plugin::getInstance();
         if ($plugin !== null) {
-            $plugin->get('checkIn')->send(true);
+            $plugin->get('checkIn')->send(true, 'visit');
         }
     }
 

@@ -48,4 +48,4 @@ Before finishing **any** change that affects behaviour, API, templates, or Compo
 
 ## Current baseline
 
-Latest release workflow target: **1.0.1** (ensure `1.0.0` and `1.0.1` are pushed to `origin` if missing).
+Latest release workflow target: **1.1.0** (ensure `1.0.0`, `1.0.1`, `1.0.2`, and `1.1.0` are pushed to `origin` if missing).
